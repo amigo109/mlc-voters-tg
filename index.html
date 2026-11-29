@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MLC 2026 Voter Search</title>
+<style>
+  :root {
+    --bg: #f4f6f8; --card: #fff; --ink: #1c2430; --muted: #5d6b7a; --line: #dde3ea;
+    --brand: #0b5cad; --brand-ink: #fff; --hl: #fff1a8; --chip: #eef3f9; --ok: #1d7a46; --f: #b23a6b;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #11161c; --card: #1a2129; --ink: #e6ebf1; --muted: #98a6b5; --line: #2c3743;
+      --brand: #4b9be6; --brand-ink: #08121c; --hl: #5a4c00; --chip: #22303d; --ok: #57c48a; --f: #e57aa6; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 system-ui, "Segoe UI", Roboto, "Noto Sans Telugu", sans-serif; background: var(--bg); color: var(--ink); }
+  header { background: var(--brand); color: var(--brand-ink); padding: 14px 16px 18px; }
+  header h1 { margin: 0; font-size: 19px; font-weight: 650; }
+  header .sub { opacity: .85; font-size: 13px; margin-top: 2px; }
+  .wrap { max-width: 1050px; margin: 0 auto; }
+  .searchbar { display: flex; gap: 8px; margin-top: 12px; }
+  .searchbar input { flex: 1; font-size: 17px; padding: 12px 14px; border-radius: 10px; border: 0; outline: none; min-width: 0; background: var(--card); color: var(--ink); }
+  button { font: inherit; cursor: pointer; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); padding: 10px 14px; }
+  button.primary { background: var(--ink); color: var(--card); border-color: transparent; font-weight: 600; }
+  header button { border: 0; }
+  main { padding: 14px 16px 60px; }
+  .filters { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-bottom: 14px; display: none; }
+  .filters.open { display: block; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px 14px; }
+  label { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 3px; font-weight: 600; }
+  label small { font-weight: 400; }
+  .filters input, .filters select { width: 100%; font: inherit; padding: 9px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+  .row2 { display: flex; gap: 6px; }
+  .actions { display: flex; gap: 10px; align-items: center; margin-top: 12px; flex-wrap: wrap; }
+  .check { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--muted); }
+  .status { color: var(--muted); font-size: 14px; margin: 4px 2px 10px; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .list { display: grid; gap: 10px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; cursor: pointer; display: grid; grid-template-columns: 1fr auto; gap: 4px 14px; }
+  .card:hover { border-color: var(--brand); }
+  .name { font-size: 17px; font-weight: 650; }
+  .rel { color: var(--muted); }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .chip { background: var(--chip); border-radius: 999px; padding: 2px 10px; font-size: 13px; white-space: nowrap; }
+  .chip.epic { font-family: ui-monospace, Consolas, monospace; font-weight: 600; }
+  .ps { text-align: right; font-size: 13px; color: var(--muted); max-width: 300px; }
+  .ps b { color: var(--ink); font-size: 15px; display: block; }
+  .addr { font-size: 13.5px; color: var(--muted); margin-top: 4px; }
+  mark { background: var(--hl); color: inherit; border-radius: 3px; padding: 0 1px; }
+  .g-F { color: var(--f); } .g-M { color: var(--brand); }
+  .pager { display: flex; justify-content: center; gap: 10px; margin: 16px 0; align-items: center; }
+  .empty { text-align: center; color: var(--muted); padding: 40px 10px; }
+  .empty h2 { color: var(--ink); font-size: 18px; margin: 0 0 6px; }
+  .tips { text-align: left; max-width: 520px; margin: 14px auto 0; font-size: 14px; }
+  dialog { border: 0; border-radius: 14px; padding: 0; width: min(720px, 96vw); background: var(--card); color: var(--ink); }
+  dialog::backdrop { background: rgba(0,0,0,.45); }
+  .dhead { padding: 16px 18px 6px; display: flex; justify-content: space-between; gap: 10px; }
+  .dhead h2 { margin: 0; font-size: 21px; }
+  .dbody { padding: 4px 18px 18px; }
+  table.kv { width: 100%; border-collapse: collapse; }
+  table.kv td { padding: 7px 4px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  table.kv td:first-child { color: var(--muted); width: 38%; font-size: 13.5px; }
+  .orig { margin-top: 12px; }
+  .orig img { width: 100%; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  .dact { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+  .note { font-size: 12.5px; color: var(--muted); margin-top: 10px; }
+  @media (max-width: 600px) {
+    .card { grid-template-columns: 1fr; }
+    .ps { text-align: left; max-width: none; }
+    .searchbar button.more span { display: none; }
+  }
+  @media print {
+    header, main, .dact, .note, .dclose { display: none !important; }
+    dialog { position: static; width: 100%; box-shadow: none; }
+  }
+  #pinScreen { position: fixed; inset: 0; background: var(--bg); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 20px; }
+  #pinScreen .box { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 26px 22px; width: min(380px, 100%); text-align: center; }
+  #pinScreen h2 { margin: 0 0 4px; font-size: 20px; }
+  #pinScreen input { width: 100%; font-size: 22px; letter-spacing: 4px; text-align: center; padding: 12px; margin: 16px 0 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+  #pinScreen button { width: 100%; }
+  #pinErr { color: #c0392b; min-height: 20px; font-size: 14px; margin-top: 8px; }
+  .lock { position: absolute; right: 16px; top: 14px; background: transparent; color: inherit; border: 1px solid rgba(255,255,255,.4); padding: 4px 10px; font-size: 13px; }
+  header .wrap { position: relative; }
+</style>
+</head>
+<body>
+<div id="pinScreen" hidden>
+  <form class="box" id="pinForm" autocomplete="off">
+    <h2>MLC 2026 Voter Search</h2>
+    <div class="rel">Enter the team PIN · PIN నమోదు చేయండి</div>
+    <input id="pinInput" type="password" inputmode="text" placeholder="PIN" autofocus>
+    <button class="primary" type="submit">Open</button>
+    <div id="pinErr"></div>
+  </form>
+</div>
+<header>
+  <div class="wrap">
+    <button class="lock" id="lockBtn" type="button">Lock</button>
+    <h1>MLC 2026 Voter Search <span style="font-weight:400;opacity:.85">· ఓటర్ శోధన</span></h1>
+    <div class="sub" id="sub">Warangal–Khammam–Nalgonda Graduates' Constituency</div>
+    <form class="searchbar" id="qform" autocomplete="off">
+      <input id="q" type="search" placeholder="Type name, father name, EPIC no. or house no." autofocus>
+      <button type="button" class="more" id="moreBtn">⚙ <span>Filters</span></button>
+      <button class="primary" type="submit">Search</button>
+    </form>
+  </div>
+</header>
+<main class="wrap">
+  <section class="filters" id="filters">
+    <div class="grid">
+      <div><label>Voter name <small>· ఓటరు పేరు</small></label><input id="f_name" placeholder="e.g. Srinivas Reddy"></div>
+      <div><label>Father / Husband name <small>· తండ్రి / భర్త పేరు</small></label><input id="f_rel" placeholder="e.g. Ramulu"></div>
+      <div><label>House no. / village / colony</label><input id="f_addr" placeholder="e.g. 5-11-528 or Nilagiri"></div>
+      <div><label>EPIC (voter ID) no.</label><input id="f_epic" placeholder="e.g. YQK1452465"></div>
+      <div><label>District</label><select id="f_district"><option value="">All districts</option></select></div>
+      <div><label>Mandal</label><select id="f_mandal"><option value="">All mandals</option></select></div>
+      <div style="grid-column: span 2; min-width: 0"><label>Polling station <small>· పోలింగ్ కేంద్రం</small></label>
+        <select id="f_part"><option value="">All polling stations</option></select></div>
+      <div><label>Serial no. in station</label><input id="f_sl" inputmode="numeric" placeholder="e.g. 245"></div>
+      <div><label>Gender</label><select id="f_g"><option value="">Any</option><option value="M">Male</option><option value="F">Female</option><option value="T">Third gender</option></select></div>
+      <div><label>Age <small>· వయస్సు</small></label><div class="row2"><input id="f_agemin" inputmode="numeric" placeholder="from"><input id="f_agemax" inputmode="numeric" placeholder="to"></div></div>
+    </div>
+    <div class="actions">
+      <button class="primary" id="go">Search</button>
+      <button id="clear">Clear all</button>
+      <label class="check"><input type="checkbox" id="fuzzy" checked> Match similar spellings (Srinivas = Sreenivas, Laxmi = Lakshmi)</label>
+    </div>
+  </section>
+  <div class="status" id="status"></div>
+  <div class="list" id="list"></div>
+  <div class="pager" id="pager"></div>
+</main>
+
+<dialog id="dlg">
+  <div class="dhead"><div><h2 id="d_name"></h2><div class="rel" id="d_rel"></div></div>
+    <button class="dclose" onclick="dlg.close()" aria-label="Close">✕</button></div>
+  <div class="dbody">
+    <table class="kv" id="d_kv"></table>
+    <div class="orig" id="d_orig"></div>
+    <div class="dact">
+      <button class="primary" id="d_copy">Copy details</button>
+      <button id="d_wa">Share on WhatsApp</button>
+      <button onclick="window.print()">Print slip</button>
+      <button id="d_station">All voters in this station</button>
+    </div>
+    <div class="note">Text was read from the scanned roll by OCR. If something looks wrong, check the original row above.</div>
+  </div>
+</dialog>
+
+<script src="config.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+let PIN = localStorage.getItem('mlc_pin') || '';
+async function rpc(fn, args) {
+  const h = { apikey: CONFIG.key, 'Content-Type': 'application/json' };
+  if (!CONFIG.key.startsWith('sb_')) h.Authorization = 'Bearer ' + CONFIG.key;
+  const r = await fetch(`${CONFIG.url}/rest/v1/rpc/${fn}`, { method: 'POST', headers: h, body: JSON.stringify({ p_pin: PIN, ...args }) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    const m = d.message || 'Server error';
+    if (m.includes('wrong_pin') || m.includes('too_many_attempts')) { showPin(m.includes('too_many') ? 'Too many wrong tries. Wait 15 minutes.' : (PIN ? 'Wrong PIN' : '')); }
+    throw new Error(m);
+  }
+  return d;
+}
+function showPin(msg) { $('pinErr').textContent = msg || ''; $('pinScreen').hidden = false; $('pinInput').value = ''; $('pinInput').focus(); }
+$('pinForm').onsubmit = async e => {
+  e.preventDefault(); PIN = $('pinInput').value.trim(); $('pinErr').textContent = 'Checking…';
+  try { await rpc('check_pin', {}); localStorage.setItem('mlc_pin', PIN); $('pinScreen').hidden = true; init(); } catch (err) { if (!$('pinErr').textContent || $('pinErr').textContent === 'Checking…') $('pinErr').textContent = err.message; }
+};
+$('lockBtn').onclick = () => { localStorage.removeItem('mlc_pin'); PIN = ''; showPin(''); };
+
+// sound-alike form of a word (same rules as tools/phonetic.py)
+const RULES = [[/mohd|mohammad|muhammad|mohamad|mahammad|mahmmad/g, 'mohammed'], [/ksh|x/g, 'ks'], [/shr|sr/g, 'sr'], [/ph/g, 'f'],
+  [/([bcdgjkpstz])h/g, '$1'], [/ee|ii|ie|ei|y$/g, 'i'], [/oo|ou|uu/g, 'u'], [/aa/g, 'a'], [/w/g, 'v'], [/z/g, 'j'], [/q/g, 'k'],
+  [/ck/g, 'k'], [/(.)+/g, '$1'], [/(?<=.)h/g, '']];
+const normWord = w => { w = w.toLowerCase().replace(/[^a-z]/g, ''); if (!w) return ''; for (const [a, b] of RULES) w = w.replace(a, b); return w; };
+const normAligned = s => (s || '').split(/[^0-9A-Za-z]+/).filter(Boolean).map(w => normWord(w) || '0').join(' ');
+const REL = { F: 'Father', M: 'Mother', H: 'Husband', W: 'Wife', O: 'Other', G: 'Guardian' };
+const GEN = { M: 'Male', F: 'Female', T: 'Third gender' };
+let STATIONS = [], byPart = {}, page = 0, last = null, hasPdf = false;
+const fields = ['name', 'rel', 'addr', 'epic', 'district', 'mandal', 'part', 'sl', 'g', 'agemin', 'agemax'];
+
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function hl(text, words) {
+  let h = esc(text);
+  if (!words.length) return h;
+  const rx = new RegExp('\\b(' + words.map(w => w.replace(/[^0-9a-z]/gi, '')).filter(Boolean).join('|') + ')', 'gi');
+  return h.replace(rx, '<mark>$1</mark>');
+}
+
+async function init() {
+  const [st, stats] = await Promise.all([rpc('get_stations', {}), rpc('get_stats', {})]);
+  STATIONS = st; hasPdf = false;
+  st.forEach(s => byPart[s.part] = s);
+  $('sub').textContent = `Warangal–Khammam–Nalgonda Graduates' Constituency · ${stats.voters.toLocaleString('en-IN')} voters · ${stats.stations} polling stations`;
+  const ds = [...new Set(st.map(s => s.district).filter(Boolean))].sort();
+  $('f_district').innerHTML += ds.map(d => `<option>${esc(d)}</option>`).join('');
+  fillMandals(); fillStations();
+  readHash();
+}
+function fillMandals() {
+  const d = $('f_district').value, cur = $('f_mandal').value;
+  const ms = [...new Set(STATIONS.filter(s => !d || s.district === d).map(s => s.mandal).filter(Boolean))].sort();
+  $('f_mandal').innerHTML = '<option value="">All mandals</option>' + ms.map(m => `<option ${m === cur ? 'selected' : ''}>${esc(m)}</option>`).join('');
+}
+function fillStations() {
+  const d = $('f_district').value, m = $('f_mandal').value, cur = $('f_part').value;
+  const list = STATIONS.filter(s => (!d || s.district === d) && (!m || s.mandal === m));
+  $('f_part').innerHTML = '<option value="">All polling stations</option>' + list.map(s =>
+    `<option value="${s.part}" ${String(s.part) === cur ? 'selected' : ''}>${s.ps_no} - ${esc(s.ps_name)}${s.ps_place ? ' · ' + esc(s.ps_place) : ''} (${s.voters})</option>`).join('');
+}
+$('f_district').onchange = () => { fillMandals(); fillStations(); };
+$('f_mandal').onchange = fillStations;
+
+function params() {
+  const p = new URLSearchParams();
+  const q = $('q').value.trim(); if (q) p.set('q', q);
+  fields.forEach(f => { const v = $('f_' + f).value.trim(); if (v) p.set(f, v); });
+  if (!$('fuzzy').checked) p.set('fuzzy', '0');
+  return p;
+}
+function readHash() {
+  const p = new URLSearchParams(location.hash.slice(1));
+  if (dlg.open) dlg.close();
+  $('q').value = p.get('q') || '';
+  fields.forEach(f => $('f_' + f).value = p.get(f) || '');
+  if (p.get('district')) { fillMandals(); $('f_mandal').value = p.get('mandal') || ''; }
+  fillStations(); $('f_part').value = p.get('part') || '';
+  $('fuzzy').checked = p.get('fuzzy') !== '0';
+  page = +(p.get('page') || 0);
+  if ([...p.keys()].some(k => k !== 'page' && k !== 'fuzzy')) { if (fields.some(f => p.get(f))) $('filters').classList.add('open'); run(false); }
+  else showWelcome();
+}
+let timer;
+$('q').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => { page = 0; run(); }, 350); });
+document.querySelectorAll('.filters input[type=text], .filters input:not([type])').forEach(el =>
+  el.addEventListener('keydown', e => { if (e.key === 'Enter') { page = 0; run(); } }));
+$('qform').onsubmit = e => { e.preventDefault(); page = 0; run(); };
+$('go').onclick = () => { page = 0; run(); };
+$('f_part').onchange = () => { page = 0; run(); };
+$('moreBtn').onclick = () => $('filters').classList.toggle('open');
+$('clear').onclick = () => { $('q').value = ''; fields.forEach(f => $('f_' + f).value = ''); fillMandals(); fillStations(); history.replaceState(null, '', '#'); showWelcome(); };
+window.addEventListener('hashchange', () => { if (location.hash.slice(1) !== last) readHash(); });
+
+function showWelcome() {
+  $('status').textContent = ''; $('pager').innerHTML = '';
+  $('list').innerHTML = `<div class="empty"><h2>Find any voter quickly</h2>
+    Type a few letters of the name in the box above — results appear as you type.
+    <div class="tips"><b>Tips</b><ul>
+      <li><b>Name + father name</b>: type both, e.g. <i>srinivas ramulu</i> — every word must match the voter or the father/husband.</li>
+      <li><b>Part of a word works</b>: <i>venkat</i> finds Venkatesh, Venkateshwarlu…</li>
+      <li><b>EPIC number</b>: type it directly, e.g. <i>YQK1452465</i>.</li>
+      <li>Use <b>⚙ Filters</b> for polling station, mandal, gender, age, house number.</li>
+      <li>Pick only a polling station to see its full voter list in serial order.</li>
+    </ul></div></div>`;
+}
+
+async function run(push = true) {
+  const p = params();
+  if ([...p.keys()].filter(k => k !== 'fuzzy').length === 0) { showWelcome(); return; }
+  if (page) p.set('page', page);
+  last = p.toString();
+  if (push) history.replaceState(null, '', '#' + last);
+  $('status').textContent = 'Searching…';
+  const o = Object.fromEntries(p);
+  o.fuzzy = $('fuzzy').checked; o.page = page;
+  o.qn = normAligned(o.q); o.namen = normAligned(o.name); o.reln = normAligned(o.rel);
+  let r;
+  try { r = await rpc('search_voters', { p: o }); } catch (err) { $('status').textContent = 'Error: ' + err.message; return; }
+  if (p.toString() !== last) return; // a newer search started
+  render(r);
+}
+
+function render(r) {
+  const words = [$('q').value, $('f_name').value, $('f_rel').value, $('f_addr').value].join(' ').split(/[^0-9A-Za-z]+/).filter(w => w.length > 0);
+  if (!r.total) {
+    $('status').textContent = '';
+    $('list').innerHTML = `<div class="empty"><h2>No voters found</h2>Try fewer words, a shorter part of the name, or turn on “Match similar spellings” in ⚙ Filters.</div>`;
+    $('pager').innerHTML = ''; return;
+  }
+  const from = r.page * r.per + 1, to = r.page * r.per + r.rows.length;
+  $('status').innerHTML = `<span>${r.capped ? 'More than 5,000' : r.total.toLocaleString('en-IN')} voter${r.total === 1 ? '' : 's'} found · showing ${from}–${to}</span><span>Tap a voter for full details</span>`;
+  window._rows = r.rows;
+  $('list').innerHTML = r.rows.map((v, i) => `
+    <div class="card" onclick="openV(${i})">
+      <div>
+        <div class="name">${hl(v.name, words)}</div>
+        <div class="rel">${REL[v.rt] || 'Relative'}: ${hl(v.rel, words)}</div>
+        <div class="meta">
+          ${v.epic ? `<span class="chip epic">${hl(v.epic, words)}</span>` : ''}
+          ${v.g ? `<span class="chip g-${v.g}">${GEN[v.g]}</span>` : ''}
+          ${v.age ? `<span class="chip">Age ${v.age}</span>` : ''}
+          ${v.qual ? `<span class="chip">${esc(v.qual)}</span>` : ''}
+        </div>
+        ${v.addr ? `<div class="addr">🏠 ${hl(v.addr, words)}</div>` : ''}
+      </div>
+      <div class="ps"><b>PS ${v.ps_no} · Sl. ${v.sl}</b>${esc(v.ps_name)}${v.mandal ? '<br>' + esc(v.mandal) + ' mandal' : ''}</div>
+    </div>`).join('');
+  const pages = Math.ceil(Math.min(r.total, 5000) / r.per);
+  $('pager').innerHTML = pages > 1 ? `
+    <button ${r.page ? '' : 'disabled'} onclick="go(${r.page - 1})">‹ Previous</button>
+    <span>Page ${r.page + 1} of ${pages}</span>
+    <button ${r.page + 1 < pages ? '' : 'disabled'} onclick="go(${r.page + 1})">Next ›</button>` : '';
+}
+function go(n) { page = n; run(); scrollTo(0, 0); }
+
+function slip(v) {
+  return [`Name: ${v.name}`, `${REL[v.rt] || 'Relative'}: ${v.rel}`, v.epic && `EPIC No: ${v.epic}`,
+    `Polling Station: ${v.ps_no} - ${v.ps_name}`, v.ps_place && `Booth: ${v.ps_place}`, `Serial No: ${v.sl}`,
+    v.g && `Gender: ${GEN[v.g]}`, v.age && `Age: ${v.age}`, v.addr && `Address: ${v.addr}`,
+    'MLC 2026 – Warangal-Khammam-Nalgonda Graduates'].filter(Boolean).join('\n');
+}
+function openV(i) {
+  const v = window._rows[i];
+  $('d_name').textContent = v.name;
+  $('d_rel').textContent = `${REL[v.rt] || 'Relative'}: ${v.rel}`;
+  const kv = [
+    ['EPIC no.', v.epic || '—'], ['Polling station', `${v.ps_no} - ${v.ps_name}`], ['Booth / building', v.ps_place],
+    ['Serial no. in station', v.sl], ['Gender', GEN[v.g]], ['Date of birth', v.dob + (v.age ? ` (age ${v.age})` : '')],
+    ['Address', v.addr], ['Qualification', v.qual], ['Occupation', v.occ], ['Mandal / District', [v.mandal, v.district].filter(Boolean).join(', ')],
+    ['Assembly constituency', v.ac || v.ps_ac], ['General roll ref.', v.acps ? `PS ${v.acps}, Sl. ${v.acsl}` : ''],
+    ['Source', `Part ${v.part}, page ${v.pg}`],
+  ].filter(x => x[1]);
+  $('d_kv').innerHTML = kv.map(([k, val]) => `<tr><td>${k}</td><td>${esc(val)}</td></tr>`).join('');
+  $('d_orig').innerHTML = hasPdf ? `<label>Original row from the roll (with Telugu)</label><img alt="Original scanned row" src="/api/rowimg?part=${v.part}&pg=${v.pg}&sl=${v.sl}">` : '';
+  $('d_copy').onclick = async () => { await navigator.clipboard.writeText(slip(v)).catch(() => {}); $('d_copy').textContent = 'Copied ✓'; setTimeout(() => $('d_copy').textContent = 'Copy details', 1500); };
+  $('d_wa').onclick = () => window.open('https://wa.me/?text=' + encodeURIComponent(slip(v)), '_blank');
+  $('d_station').onclick = () => {
+    dlg.close(); $('q').value = ''; fields.forEach(f => $('f_' + f).value = '');
+    fillMandals(); fillStations(); $('f_part').value = v.part; $('filters').classList.add('open'); page = 0; run();
+  };
+  dlg.showModal();
+}
+const dlg = $('dlg');
+dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+if (!window.CONFIG || !CONFIG.url) document.body.innerHTML = '<p style="padding:20px">config.js is missing.</p>';
+else if (PIN) rpc('check_pin', {}).then(init).catch(() => {}); else showPin('');
+</script>
+</body>
+</html>
